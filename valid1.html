@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validated Registration Form</title>
+    <style>
+        /* --- CSS STYLING --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #fff;
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            border-top: 5px solid #764ba2;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h2 {
+            color: #333;
+            font-size: 26px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            position: relative; /* For error message positioning */
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        /* Styles for Valid/Invalid States */
+        .input-group.success input,
+        .input-group.success select, 
+        .input-group.success textarea {
+            border-color: #2ecc71;
+        }
+
+        .input-group.error input, 
+        .input-group.error select,
+        .input-group.error textarea {
+            border-color: #e74c3c;
+        }
+
+        /* Error Message Styling */
+        .error-msg {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none; /* Hidden by default */
+        }
+
+        .input-group.error .error-msg {
+            display: block; /* Show on error */
+        }
+
+        .radio-group, .checkbox-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 5px;
+        }
+
+        /* Submit Button */
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #764ba2;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5b3780;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h2>Registration Form</h2>
+            <p>With JavaScript Validation</p>
+        </header>
+
+        <form id="form">
+            <div class="input-group">
+                <label for="username">Full Name</label>
+                <input type="text" id="username" placeholder="Enter your name">
+                <small class="error-msg">Name cannot be empty</small>
+            </div>
+
+            <div class="input-group">
+                <label for="contact">Contact Number</label>
+                <input type="number" id="contact" placeholder="10 digit mobile number">
+                <small class="error-msg">Must be a valid 10-digit number</small>
+            </div>
+
+            <div class="input-group" id="gender-group">
+                <label>Gender</label>
+                <div class="radio-group">
+                    <input type="radio" name="gender" value="male"> Male
+                    <input type="radio" name="gender" value="female"> Female
+                </div>
+                <small class="error-msg">Please select a gender</small>
+            </div>
+
+            <div class="input-group">
+                <label for="address">Address</label>
+                <textarea id="address" rows="3" placeholder="Enter address"></textarea>
+                <small class="error-msg">Address is required</small>
+            </div>
+
+            <div class="input-group" id="skills-group">
+                <label>Skills (Select at least one)</label>
+                <div class="checkbox-group">
+                    <input type="checkbox" name="skills" value="C"> C
+                    <input type="checkbox" name="skills" value="Java"> Java
+                    <input type="checkbox" name="skills" value="Python"> Python
+                </div>
+                <small class="error-msg">Select at least one skill</small>
+            </div>
+
+            <div class="input-group">
+                <label for="qualification">Qualification</label>
+                <select id="qualification">
+                    <option value="">Select Qualification</option>
+                    <option value="btech">B.Tech</option>
+                    <option value="mtech">M.Tech</option>
+                    <option value="degree">Degree</option>
+                </select>
+                <small class="error-msg">Please select your qualification</small>
+            </div>
+
+            <button type="submit">Submit Registration</button>
+        </form>
+    </div>
+
+    <script>
+        // --- JAVASCRIPT VALIDATION ---
+        const form = document.getElementById('form');
+        const username = document.getElementById('username');
+        const contact = document.getElementById('contact');
+        const address = document.getElementById('address');
+        const qualification = document.getElementById('qualification');
+
+        // Listen for Submit Event
+        form.addEventListener('submit', (e) => {
+            e.preventDefault(); // Stop form from submitting to server
+            if(validateInputs()) {
+                alert("Form Submitted Successfully!");
+                // form.submit(); // Uncomment this to actually submit
+            }
+        });
+
+        function validateInputs() {
+            let isValid = true;
+
+            // 1. Validate Username
+            const usernameVal = username.value.trim();
+            if(usernameVal === '') {
+                setError(username, 'Name is required');
+                isValid = false;
+            } else if (usernameVal.length < 3) {
+                setError(username, 'Name must be at least 3 characters');
+                isValid = false;
+            } else {
+                setSuccess(username);
+            }
+
+            // 2. Validate Contact
+            const contactVal = contact.value.trim();
+            if(contactVal === '') {
+                setError(contact, 'Contact number is required');
+                isValid = false;
+            } else if(contactVal.length !== 10) {
+                setError(contact, 'Contact must be exactly 10 digits');
+                isValid = false;
+            } else {
+                setSuccess(contact);
+            }
+
+            // 3. Validate Address
+            if(address.value.trim() === '') {
+                setError(address, 'Address cannot be empty');
+                isValid = false;
+            } else {
+                setSuccess(address);
+            }
+
+            // 4. Validate Qualification
+            if(qualification.value === '') {
+                setError(qualification, 'Please select a qualification');
+                isValid = false;
+            } else {
+                setSuccess(qualification);
+            }
+
+            // 5. Validate Gender (Radio)
+            const genderSelected = document.querySelector('input[name="gender"]:checked');
+            const genderGroup = document.getElementById('gender-group');
+            const genderError = genderGroup.querySelector('.error-msg');
+            
+            if(!genderSelected) {
+                genderError.style.display = 'block';
+                isValid = false;
+            } else {
+                genderError.style.display = 'none';
+            }
+
+            // 6. Validate Skills (Checkbox)
+            const skillsSelected = document.querySelectorAll('input[name="skills"]:checked');
+            const skillsGroup = document.getElementById('skills-group');
+            const skillsError = skillsGroup.querySelector('.error-msg');
+
+            if(skillsSelected.length === 0) {
+                skillsError.style.display = 'block';
+                isValid = false;
+            } else {
+                skillsError.style.display = 'none';
+            }
+
+            return isValid;
+        }
+
+        // Helper function to set error style
+        function setError(element, message) {
+            const inputGroup = element.parentElement;
+            const errorDisplay = inputGroup.querySelector('.error-msg');
+
+            errorDisplay.innerText = message;
+            inputGroup.classList.add('error');
+            inputGroup.classList.remove('success');
+        }
+
+        // Helper function to set success style
+        function setSuccess(element) {
+            const inputGroup = element.parentElement;
+            inputGroup.classList.add('success');
+            inputGroup.classList.remove('error');
+        }
+    </script>
+
+</body>
+</html>
