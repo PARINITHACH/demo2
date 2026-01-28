@@ -1,0 +1,5 @@
+LAB NAMES
+es lab
+devops lab
+mini project lab
+machine learning lab
